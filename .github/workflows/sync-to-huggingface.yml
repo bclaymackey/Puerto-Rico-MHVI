@@ -22,7 +22,7 @@ jobs:
               folder_path=".",
               repo_id="bcmackey/Puerto-Rico-MHVI-Dashboard",
               repo_type="space",
-              ignore_patterns=[".git/*", ".github/*"],
+              ignore_patterns=[".git/*", ".github/*", ".gitattributes"],
               delete_patterns=["*"],
               commit_message="Sync from GitHub main",
           )
