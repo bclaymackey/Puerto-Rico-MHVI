@@ -80,23 +80,6 @@ Check with `python --version`.
 The dashboard starts even without MongoDB or an AI key: value questions in the
 assistant still work, and the rest says "temporarily unavailable".
 
-### Check it before pushing to `main`
-
-```
-python tools/smoke_test.py
-```
-
-Takes a few seconds, starts no server, needs no key or database. It builds
-the page with real Dash, checks every component, callback and property, that
-every map category colours all 78 municipalities, that the logos are there,
-and that no file outside `.env` contains an API key or database password.
-Exit code 0 means it is safe to publish.
-
-The partner tests run with `pytest` against a local MongoDB
-(`mongodb://localhost:27017`).
-
----
-
 ## Settings
 
 All settings are environment variables: in `.env` locally, and in the Space's
@@ -116,8 +99,8 @@ each one. The main ones:
 
 ### Using a local Ollama model instead of OpenAI
 
-Ollama runs a model on your own computer, free, with no key. It cannot run
-inside the free Hugging Face Space, so use it for local work:
+Ollama (or other models) can be used as well, but these cannot run
+inside the free Hugging Face Space. To use Ollama locally:
 
 ```
 ollama pull qwen3.5:9b
@@ -127,19 +110,21 @@ and in `.env`: `LLM_PROVIDER=ollama`, `OLLAMA_MODEL=qwen3.5:9b`.
 
 ---
 
-## Publish on Hugging Face Spaces
+## Publishing on Hugging Face Spaces
 
 The block at the top of this file is the Space's configuration (Docker,
 port 7860).
 
-1. In the Space's **Settings → Variables and secrets**, add the secrets
+1. The Space's **Settings → Variables and secrets**, contain the secrets
    `OPENAI_API_KEY`, `MONGODB_URI`, `AUTH_TOKEN_PEPPER`, and the variables
-   `LLM_PROVIDER=openai`, `OPENAI_MODEL`, `REQUIRE_LOGIN=0`.
-2. Either upload the files, or let GitHub update the Space automatically on
+   `LLM_PROVIDER=openai`, `OPENAI_MODEL`, `REQUIRE_LOGIN=0`. The secrets will
+   need to be regenerated and replaced for future implementations by other
+   users.
+3. Either upload the files, or let GitHub update the Space automatically on
    every push to `main`: see `docs/deploy/sync-to-huggingface.yml` for the
    steps. **Whatever lands on `main` then goes live**, so merge only tested
    work there.
-3. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0` (Spaces have no
+4. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0` (Spaces have no
    fixed address); the database user's password protects it.
 
 Sign-in cookies are not kept when the Space is viewed inside the
@@ -147,19 +132,17 @@ huggingface.co page (browsers block cookies in that embedded frame). Use the
 Space's direct link (`https://<user>-<space>.hf.space`) to sign in; the
 dashboard and assistant work in both.
 
-**Never upload or commit a `.env` file** — the repository is public.
-
 ---
 
 ## Notes on the data
 
-- **The map shows one year for all categories**: the latest year in which
+- **The default map shows one year for all categories**: the latest year in which
   every municipality has a value in every category (currently 2023), so none
   is left gray. The assistant's "latest" answers and municipality reports use
   the same year, so they always match the map. Charts and tables show every
   year that exists.
 - Scores are 0–100 percentile ranks; 100 is the most vulnerable. The method is
-  described inside the dashboard (🧮 on any index score).
+  described inside the dashboard.
 - Four of the nine subcategories in the methodology do not yet contain data,
   so the Overall score is currently built from the six that do.
 - Municipality boundaries are downloaded from GitHub when the app starts, so
@@ -167,7 +150,7 @@ dashboard and assistant work in both.
 
 ## Change history
 
-`docs/CHANGELOG.md` summarises each version; `docs/change_history/` has the
+`docs/CHANGELOG.md` summarizes each version; `docs/change_history/` has the
 detailed notes.
 
 ---
